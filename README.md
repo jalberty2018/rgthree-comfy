@@ -90,6 +90,47 @@ Note, you can right-click on a bunch of the rgthree-comfy nodes and select `🛟
 >    ![Context Node](./docs/rgthree_context.png)
 >    </details>
 
+## Image Comparer Encrypt
+
+**Image Comparer Encrypt (rgthree)** is an additional node with the same optional
+`image_a` / `image_b` inputs, Slide/Click comparison, batch selection and `images`
+output as Image Comparer. The output passes through `image_a` when supplied,
+otherwise `image_b`. The original comparer is unchanged.
+
+Install `requirements.txt` with ComfyUI's Python interpreter, restart ComfyUI and
+refresh the browser. The Encrypt node uses AES-256-GCM with a random key and nonce
+per preview. PNG encoding and browser delivery happen in RAM; only ciphertext is
+stored under the configured temp directory's `rgthree-comparer-encrypted/<session>/`.
+Keys are never written to disk. No ImageRefPack or CreateVideo extension is required.
+
+The browser fetches and decodes the comparison images, then acknowledges deletion
+of the server copies and keys. Unreceived previews expire after one hour, with a
+cleanup check every minute. Browser images remain available until rerun/removal or
+page reload. Workflow JSON contains neither image bytes nor temporary Blob URLs;
+run the comparer again after loading a workflow or restarting ComfyUI. Graceful
+shutdown cleans the encrypted files; a crash can leave unreadable `.enc` files.
+Previews contain no workflow metadata. Responses use `Cache-Control: no-store`.
+
+Each encoded preview is limited to 256 MiB and processing uses additional RAM.
+This protects this node's own preview files on the server SSD; upstream/downstream
+ordinary save or preview nodes can still write plaintext. As with the other Encrypt
+nodes, the host must not write RAM to swap/core dumps. Downloads made explicitly
+from the browser are normal images on the user's own computer.
+
+Validation: 5 Python tests with real tensors/Pillow/AES-GCM and HTTP delivery, plus
+4 JavaScript tests using the original comparer widget, pass locally. Coverage
+includes batches, optional inputs, pixel values, ciphertext, tampering, key loss,
+expiry, partial-failure cleanup, ACK, batch selection and serialization without
+images. Live ComfyUI/RunPod display has not been tested for this variant.
+
+```bash
+python -m unittest discover -s tests -p test_encrypted_comparer.py -v
+node --test tests/test_encrypted_comparer.mjs
+```
+
+The frontend source is `src_web/comfyui/image_comparer_encrypt.js`; the regular
+build copies it and rewrites script imports into the shipped `web/comfyui` file.
+
 ## Image Comparer
 > The Image Comparer node compares two images on top of each other.
 > <details>

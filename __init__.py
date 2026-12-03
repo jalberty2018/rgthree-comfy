@@ -38,6 +38,7 @@ from .py.any_switch import RgthreeAnySwitch
 from .py.context_merge import RgthreeContextMerge
 from .py.context_merge_big import RgthreeContextMergeBig
 from .py.image_comparer import RgthreeImageComparer
+from .py.image_comparer_encrypt import RgthreeImageComparerEncrypt
 from .py.power_lora_loader import RgthreePowerLoraLoader
 from .py.power_primitive import RgthreePowerPrimitive
 from .py.image_or_latent_size import RgthreeImageOrLatentSize
@@ -64,6 +65,7 @@ NODE_CLASS_MAPPINGS = {
   RgthreeSDXLPowerPromptSimple.NAME: RgthreeSDXLPowerPromptSimple,
   RgthreeAnySwitch.NAME: RgthreeAnySwitch,
   RgthreeImageComparer.NAME: RgthreeImageComparer,
+  RgthreeImageComparerEncrypt.NAME: RgthreeImageComparerEncrypt,
   RgthreePowerLoraLoader.NAME: RgthreePowerLoraLoader,
   RgthreePowerPrimitive.NAME: RgthreePowerPrimitive,
   RgthreeImageOrLatentSize.NAME: RgthreeImageOrLatentSize,
